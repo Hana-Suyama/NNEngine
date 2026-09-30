@@ -1,10 +1,9 @@
 #include "Game.h"
 
-#include "COIN RUN/TitleScene.h"
+#include "STG/STGScene.h"
 
 #include "SceneManager.h"
 #include "ImGuiManager.h"
-#include "Input.h"
 
 #include <memory>
 
@@ -13,7 +12,7 @@ void Game::Initialize()
 
 	Engine::Initialize();
 
-	sceneManager_->RequestSceneChange(std::make_unique<TitleScene>());
+	sceneManager_->RequestSceneChange(std::make_unique<STGScene>());
 
 }
 
@@ -30,8 +29,6 @@ void Game::Update()
 
 	sceneManager_->ImGuiDraw();
 	Engine::PostEffectDebugDraw();
-
-	//ゲームの処理
 
 	imguiManager_->UpdateEnd();
 
