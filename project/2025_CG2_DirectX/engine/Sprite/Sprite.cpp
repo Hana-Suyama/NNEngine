@@ -12,6 +12,20 @@
 
 using namespace MyMath;
 
+Sprite::Sprite()
+	// 初期化リスト
+	: transform_{
+		{ 1.0f, 1.0f, 1.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+	}
+	, uvTransform_{
+		{ 1.0f, 1.0f, 1.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+	}
+{}
+
 const Vector4& Sprite::GetColor() const
 {
 	return materialData_->color;
@@ -36,8 +50,6 @@ void Sprite::Initialize(SpriteBasic* spriteBasic, TextureManager* textureManager
 	CreateTransformationMatrixResource();
 
 	CreateIndexResource();
-
-	CreateTransform();
 
 	AdjustTextureSize();
 
@@ -219,19 +231,6 @@ void Sprite::CreateIndexResource()
 	indexData[3] = 1;
 	indexData[4] = 3;
 	indexData[5] = 2;
-}
-
-void Sprite::CreateTransform()
-{
-	// Transformを作る
-	transform_ = { { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
-
-	// UVTransform変数を作る
-	uvTransform_ = {
-		{ 1.0f, 1.0f, 1.0f },
-		{ 0.0f, 0.0f, 0.0f },
-		{ 0.0f, 0.0f, 0.0f },
-	};
 }
 
 void Sprite::AdjustTextureSize()

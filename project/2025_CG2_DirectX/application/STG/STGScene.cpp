@@ -11,7 +11,9 @@
 #include "../../engine/Object3D/Object3DBasic.h"
 
 #include <utility>
+#include <algorithm>
 
+// コンストラクタとデストラクタの定義s
 STGScene::STGScene() = default;
 STGScene::~STGScene() = default;
 
@@ -54,10 +56,30 @@ void STGScene::Initialize(DirectXBasic* directXBasic, Object3DBasic* object3dBas
 
 void STGScene::Update()
 {
+	// プレイヤーの更新
 	player_->Update();
+
+	// 敵の更新
 	for (auto& enemy : enemies_) {
 		enemy->Update();
 	}
+
+	// 衝突判定
+	// 毎フレーム、ColliderManagerに登録する。
+	// 最初にColliderManagerをクリア
+	colliderManager_.Clear();
+	/// プレイヤーの弾と敵のColliderを登録
+	player_->RegisterBulletColliders(colliderManager_);
+	for (auto& enemy : enemies_) { enemy->RegisterCollider(colliderManager_); }
+	// 当たり判定のチェック、処理
+	colliderManager_.CheckCollisions();
+	// Managerをクリア(判定中には消さない)
+	colliderManager_.Clear();
+
+	// 死んだ弾と敵を削除
+	player_->RemoveDeadBullets();
+	enemies_.erase(std::remove_if(enemies_.begin(), enemies_.end(),
+		[](const std::unique_ptr<Enemy>& enemy) { return enemy->IsDead(); }), enemies_.end());
 }
 
 void STGScene::SpriteDraw() {}

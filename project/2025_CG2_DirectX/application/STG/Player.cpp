@@ -48,6 +48,18 @@ void Player::Update()
 	for (auto& bullet : bullets_) {
 		bullet->Update(deltaTime);
 	}
+	// 弾の削除はシーンの衝突判定が終了した後に行う。
+}
+
+void Player::RegisterBulletColliders(ColliderManager& manager)
+{
+	// 自機の弾のコライダーをColliderManagerに登録する
+	for (auto& bullet : bullets_) { bullet->RegisterCollider(manager); }
+}
+
+void Player::RemoveDeadBullets()
+{
+	// 死んだ弾を削除する
 	bullets_.erase(
 		std::remove_if(bullets_.begin(), bullets_.end(),
 			[](const std::unique_ptr<PlayerBullet>& bullet) { return bullet->IsDead(); }),

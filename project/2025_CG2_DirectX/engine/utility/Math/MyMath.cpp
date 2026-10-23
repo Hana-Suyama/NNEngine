@@ -517,6 +517,12 @@ namespace MyMath {
 	/// <summary>
 	/// 球と平面の衝突判定
 	/// </summary>
+	bool IsCollision(const Sphere& a, const Sphere& b) {
+		const Vector3 delta = a.center - b.center;
+		const float radiusSum = a.radius + b.radius;
+		return delta.Dot(delta) <= radiusSum * radiusSum;
+	}
+
 	bool IsCollision(const Sphere& sphere, const Plane& plane) {
 		float k{};
 		k = fabsf(plane.normal.Dot(sphere.center) - plane.distsnce);

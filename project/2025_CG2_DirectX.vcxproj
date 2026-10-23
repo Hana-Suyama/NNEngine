@@ -167,6 +167,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="2025_CG2_DirectX\engine\Skybox\SkyBox.cpp" />
     <ClCompile Include="2025_CG2_DirectX\engine\Skybox\SkyBoxBasic.cpp" />
     <ClCompile Include="2025_CG2_DirectX\engine\Animation\Animation.cpp" />
+    <ClCompile Include="2025_CG2_DirectX\engine\Collider\ColliderManager.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp" />
     <ClCompile Include="externals\imgui\imgui_demo.cpp" />
     <ClCompile Include="externals\imgui\imgui_draw.cpp" />
@@ -203,6 +204,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="2025_CG2_DirectX\engine\Particle\ParticleManager.cpp" />
     <ClCompile Include="2025_CG2_DirectX\engine\SRVManager.cpp" />
     <ClCompile Include="2025_CG2_DirectX\engine\TextureManager.cpp" />
+    <ClCompile Include="2025_CG2_DirectX\engine\Collider\SphereCollider.cpp" />
+    <ClCompile Include="2025_CG2_DirectX\engine\Collider\AABBCollider.cpp" />
     <ClCompile Include="2025_CG2_DirectX\engine\Audio\XAudio2Basic.cpp" />
     <ClCompile Include="2025_CG2_DirectX\engine\Model\Model.cpp" />
     <ClCompile Include="2025_CG2_DirectX\application\SampleScene\SampleScene.cpp" />
@@ -407,6 +410,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="2025_CG2_DirectX\engine\Engine.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Scene\BaseScene.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Animation\AnimationManager.h" />
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\ColliderManager.h" />
     <ClInclude Include="externals\imgui\imconfig.h" />
     <ClInclude Include="externals\imgui\imgui.h" />
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h" />
@@ -431,6 +435,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="2025_CG2_DirectX\engine\Particle\ParticleManager.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\SRVManager.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\TextureManager.h" />
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\Collider.h" />
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\SphereCollider.h" />
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\AABBCollider.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Model\Model.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Utility\Math\Transform.h" />
     <ClInclude Include="2025_CG2_DirectX\application\SampleScene\SampleScene.h" />
@@ -442,6 +449,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="2025_CG2_DirectX\application\STG\Player.h" />
     <ClInclude Include="2025_CG2_DirectX\application\STG\PlayerBullet.h" />
     <ClInclude Include="2025_CG2_DirectX\application\STG\Enemy.h" />
+    <ClInclude Include="2025_CG2_DirectX\application\STG\CollisionLayer.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Scene\SceneManager.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Time\TimeManager.h" />
     <ClInclude Include="2025_CG2_DirectX\engine\Particle\ParticleEmitter.h" />

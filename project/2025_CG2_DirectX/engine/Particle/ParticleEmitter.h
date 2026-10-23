@@ -27,6 +27,7 @@ struct ParticleSpawnSettings {
 class ParticleEmitter
 {
 public:
+	ParticleEmitter();
 	
 	void Initialize(std::list<Particle>* particlesPtr, ParticleManager* particleManager, ParticleEffectType effectType);
 

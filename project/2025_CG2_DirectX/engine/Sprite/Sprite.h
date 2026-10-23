@@ -25,6 +25,11 @@ public:
 	/* --------- public関数 --------- */
 
 	/// <summary>
+	/// コンストラクタ
+	/// </summary>
+	Sprite();
+
+	/// <summary>
 	///	初期化
 	/// </summary>
 	/// <param name="spriteBasic">Spriteの基盤</param>
@@ -217,11 +222,6 @@ private:
 	///	インデックスリソースを作成
 	/// </summary>
 	void CreateIndexResource();
-
-	/// <summary>
-	///	Transformを作成
-	/// </summary>
-	void CreateTransform();
 
 	/// <summary>
 	///	スケールを切り出しサイズに合わせる

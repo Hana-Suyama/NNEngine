@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../engine/Scene/BaseScene.h"
+#include "../../engine/Collider/ColliderManager.h"
 
 #include <d3d12.h>
 #include <memory>
@@ -35,6 +36,7 @@ public:
 private:
 	DirectXBasic* directXBasic_ = nullptr;
 	std::unique_ptr<Player> player_;
+	ColliderManager colliderManager_;
 	std::vector<std::unique_ptr<Enemy>> enemies_;
 	std::unique_ptr<DirectionalLight> directionalLight_;
 

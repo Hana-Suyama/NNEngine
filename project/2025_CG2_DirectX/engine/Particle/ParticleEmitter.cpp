@@ -3,16 +3,19 @@
 #include <imgui.h>
 #include "ParticleManager.h"
 
+ParticleEmitter::ParticleEmitter()
+	: transform_{
+		{ 1.0f, 1.0f, 1.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 3.0f, 0.0f },
+	}
+	, count_(1)
+	, frequency_(10.0f)
+	, frequencyTime_(0.0f)
+{}
+
 void ParticleEmitter::Initialize(std::list<Particle>* particlesPtr, ParticleManager* particleManager, ParticleEffectType effectType)
 {
-	count_ = 1;
-	frequency_ = 10.0f;
-	frequencyTime_ = 0.0f;
-
-	transform_.translate = { 0.0f, 3.0f, 0.0f };
-	transform_.rotate = { 0.0f, 0.0f, 0.0f };
-	transform_.scale = { 1.0f, 1.0f, 1.0f };
-
 	particlesPtr_ = particlesPtr;
 	particleManager_ = particleManager;
 	effectType_ = effectType;

@@ -189,6 +189,12 @@
     <ClCompile Include="2025_CG2_DirectX\engine\TextureManager.cpp">
       <Filter>ソース ファイル\engine</Filter>
     </ClCompile>
+    <ClCompile Include="2025_CG2_DirectX\engine\Collider\SphereCollider.cpp">
+      <Filter>ソース ファイル\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="2025_CG2_DirectX\engine\Collider\AABBCollider.cpp">
+      <Filter>ソース ファイル\engine</Filter>
+    </ClCompile>
     <ClCompile Include="2025_CG2_DirectX\application\STG\STGScene.cpp">
       <Filter>ソース ファイル\application</Filter>
     </ClCompile>
@@ -259,6 +265,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="2025_CG2_DirectX\engine\Particle\GPUParticle\GPUParticleManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="2025_CG2_DirectX\engine\Collider\ColliderManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -379,6 +388,15 @@
     <ClInclude Include="2025_CG2_DirectX\engine\TextureManager.h">
       <Filter>ヘッダー ファイル\engine</Filter>
     </ClInclude>
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\Collider.h">
+      <Filter>ヘッダー ファイル\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\SphereCollider.h">
+      <Filter>ヘッダー ファイル\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\AABBCollider.h">
+      <Filter>ヘッダー ファイル\engine</Filter>
+    </ClInclude>
     <ClInclude Include="2025_CG2_DirectX\engine\Utility\Math\Matrix3x3.h">
       <Filter>ヘッダー ファイル\engine\utility\Math</Filter>
     </ClInclude>
@@ -419,6 +437,9 @@
       <Filter>ヘッダー ファイル\application</Filter>
     </ClInclude>
     <ClInclude Include="2025_CG2_DirectX\application\STG\Enemy.h">
+      <Filter>ヘッダー ファイル\application</Filter>
+    </ClInclude>
+    <ClInclude Include="2025_CG2_DirectX\application\STG\CollisionLayer.h">
       <Filter>ヘッダー ファイル\application</Filter>
     </ClInclude>
     <ClInclude Include="2025_CG2_DirectX\application\SampleScene\SampleScene.h">
@@ -527,6 +548,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="2025_CG2_DirectX\engine\Particle\GPUParticle\GPUParticleEmitter.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="2025_CG2_DirectX\engine\Collider\ColliderManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

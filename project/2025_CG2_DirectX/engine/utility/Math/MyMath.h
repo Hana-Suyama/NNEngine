@@ -153,6 +153,8 @@ namespace MyMath {
 	/// 球と平面の衝突判定
 	/// </summary>
 	bool IsCollision(const Sphere& sphere, const Plane& plane);
+	// 球同士の衝突判定（接している場合も含む）。
+	bool IsCollision(const Sphere& a, const Sphere& b);
 
 	/// <summary>
 	/// 線分と平面の衝突判定
