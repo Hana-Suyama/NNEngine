@@ -1,5 +1,6 @@
 #include "SRVManager.h"
 #include "DirectXBasic.h"
+#include <string>
 
 void SRVManager::Initialize(DirectXBasic* directXBasic)
 {
@@ -10,6 +11,7 @@ void SRVManager::Initialize(DirectXBasic* directXBasic)
 
 	//DescriptorSizeを取得しておく
 	descriptorSize_ = directXBasic_->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	useIndex_ = 0;
 }
 
 void SRVManager::PreDraw()
@@ -40,7 +42,6 @@ void SRVManager::CreateSRVforStructuredBuffer(uint32_t srvIndex, ID3D12Resource*
 	instancingSrvDesc.Buffer.NumElements = numElements;
 	instancingSrvDesc.Buffer.StructureByteStride = structureByteStride;
 	D3D12_CPU_DESCRIPTOR_HANDLE instancingSrvHandleCPU = GetCPUDescriptorHandle(srvIndex);
-	D3D12_GPU_DESCRIPTOR_HANDLE instancingSrvHandleGPU = GetGPUDescriptorHandle(srvIndex);
 	directXBasic_->GetDevice()->CreateShaderResourceView(pResource, &instancingSrvDesc, instancingSrvHandleCPU);
 }
 
@@ -73,25 +74,29 @@ void SRVManager::SetGraphicsRootDescriptorTable(UINT RootParameterIndex, uint32_
 	directXBasic_->GetCommandList()->SetGraphicsRootDescriptorTable(RootParameterIndex, GetGPUDescriptorHandle(srvIndex));
 }
 
-bool SRVManager::AllocateLimitCheck(uint32_t index)
-{
-	if (index < kMaxSRV_) {
-		return true;
-	} else {
-		return false;
-	}
-}
-
 uint32_t SRVManager::Allocate()
 {
-	int index = useIndex_;
+	if (!descriptorHeap_) {
+		throw DescriptorError("The SRV descriptor heap is not initialized.");
+	}
+	if (useIndex_ >= kMaxSRV_) {
+		throw DescriptorError("The SRV descriptor heap is full (" + std::to_string(useIndex_) +
+			"/" + std::to_string(kMaxSRV_) + " allocated).");
+	}
+	return useIndex_++;
+}
 
-	useIndex_++;
-	return index;
+void SRVManager::ValidateDescriptorIndex(uint32_t index) const
+{
+	if (index >= useIndex_) {
+		throw DescriptorError("SRV descriptor index " + std::to_string(index) +
+			" is not allocated (" + std::to_string(useIndex_) + " allocated).");
+	}
 }
 
 D3D12_CPU_DESCRIPTOR_HANDLE SRVManager::GetCPUDescriptorHandle(uint32_t index)
 {
+	ValidateDescriptorIndex(index);
 	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = descriptorHeap_->GetCPUDescriptorHandleForHeapStart();
 	handleCPU.ptr += (descriptorSize_ * index);
 	return handleCPU;
@@ -99,6 +104,7 @@ D3D12_CPU_DESCRIPTOR_HANDLE SRVManager::GetCPUDescriptorHandle(uint32_t index)
 
 D3D12_GPU_DESCRIPTOR_HANDLE SRVManager::GetGPUDescriptorHandle(uint32_t index)
 {
+	ValidateDescriptorIndex(index);
 	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorHeap_->GetGPUDescriptorHandleForHeapStart();
 	handleGPU.ptr += (descriptorSize_ * index);
 	return handleGPU;

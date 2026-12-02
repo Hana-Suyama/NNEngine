@@ -22,7 +22,10 @@
 #include "ExportDump.h"
 
 #include <Windows.h>
+#include <cstdlib>
 #include <memory>
+#include <string>
+#include <utility>
 
 Engine::Engine() = default;
 Engine::~Engine() = default;
@@ -53,8 +56,9 @@ void Engine::Initialize()
 	srvManager_->Initialize(directXBasic_.get());
 
 	// ImGuiManagerの初期化
-	imguiManager_ = std::make_unique<ImGuiManager>();
-	imguiManager_->Initialize(winApi_.get(), directXBasic_.get(), srvManager_.get());
+	auto imguiManager = std::make_unique<ImGuiManager>();
+	imguiManager->Initialize(winApi_.get(), directXBasic_.get(), srvManager_.get());
+	imguiManager_ = std::move(imguiManager);
 
 	//テクスチャマネージャの初期化
 	textureManager_ = std::make_unique<TextureManager>();
@@ -159,12 +163,14 @@ void Engine::PostEffectDebugDraw() {
 void Engine::Finalize()
 {
 	// 入力の解放
-	Input::GetInstance()->ReleaseInstance();
+	Input::ReleaseInstance();
 
 	//COMの終了処理
 	CoUninitialize();
 
-	imguiManager_->Finalize();
+	if (imguiManager_) {
+		imguiManager_->Finalize();
+	}
 
 	//解放処理
 	CloseHandle(directXBasic_->GetFenceEvent());
@@ -172,22 +178,26 @@ void Engine::Finalize()
 	//WindowsApiの終了処理
 	winApi_->Finalize();
 	
-	xaudio2Basic_->Finalize();
+	if (xaudio2Basic_) {
+		xaudio2Basic_->Finalize();
+	}
 }
 
-void Engine::Run()
+int Engine::Run()
 {
-	Initialize();
+	int exitCode = EXIT_SUCCESS;
+	try {
+		Initialize();
 
-	//ウィンドウの×ボタンが押されるまでループ
-	while (true) {
-		//Windowsのメッセージ処理
-		if (winApi_->ProcessMessage()) {
-			//ゲームループを抜ける
-			break;
+		// ウィンドウが閉じられるまでループ
+		while (!winApi_->ProcessMessage()) {
+			Update();
 		}
-		Update();
+	} catch (const SRVManager::DescriptorError& error) {
+		logger_->Log(std::string(error.what()) + '\n');
+		exitCode = EXIT_FAILURE;
 	}
 
 	Finalize();
+	return exitCode;
 }

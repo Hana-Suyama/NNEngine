@@ -46,7 +46,7 @@ public:
 
 	virtual void Finalize();
 
-	void Run();
+	int Run();
 
 	void SetPostEffectType(PostEffectType type){ postEffectController_.SetType(type); }
 

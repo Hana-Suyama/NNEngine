@@ -12,9 +12,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 	// エンジンを継承してゲームを作る
 	std::unique_ptr<Engine> game = std::make_unique<Game>();
 
-	game->Run();
+	const int exitCode = game->Run();
 
 	game.reset();
 
-	return 0;
+	return exitCode;
 }

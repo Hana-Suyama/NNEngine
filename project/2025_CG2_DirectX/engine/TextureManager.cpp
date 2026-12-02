@@ -2,8 +2,6 @@
 #include "DirectXBasic.h"
 #include "SRVManager.h"
 
-#include <cassert>
-
 void TextureManager::Initialize(DirectXBasic* directXBasic, SRVManager* srvManager)
 {
 	directXBasic_ = directXBasic;
@@ -20,14 +18,11 @@ void TextureManager::LoadTexture(const std::string& filePath)
 		return;
 	}
 
-	assert(srvManager_->AllocateLimitCheck(static_cast<uint32_t>(textureDatas_.size())));
-
-	TextureData& newTex = textureDatas_[filePath];
-
-	DirectX::ScratchImage mipImages{};
-	//Textureを読んで転送する
-	mipImages = directXBasic_->LoadTexture(filePath);
+	DirectX::ScratchImage mipImages = directXBasic_->LoadTexture(filePath);
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
+	const uint32_t srvIndex = srvManager_->Allocate();
+	TextureData& newTex = textureDatas_[filePath];
+	newTex.srvIndex_ = srvIndex;
 	newTex.textureResource_ = directXBasic_->CreateTextureResource(metadata);
 	newTex.metadata_ = metadata;
 	newTex.intermediateResource_ = directXBasic_->UploadTextureData(newTex.textureResource_.Get(), mipImages);
@@ -47,10 +42,6 @@ void TextureManager::LoadTexture(const std::string& filePath)
 		srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 	}
 	
-	//SRVを作成するDescriptorHeapの場所を決める
-	//先頭はImGuiが使っているのでその次を使う
-	newTex.srvIndex_ = srvManager_->Allocate();
-
 	newTex.textureSrvHandleCPU_ = srvManager_->GetCPUDescriptorHandle(newTex.srvIndex_);
 	newTex.textureSrvHandleGPU_ = srvManager_->GetGPUDescriptorHandle(newTex.srvIndex_);
 	//SRVの生成
@@ -67,8 +58,6 @@ void TextureManager::AllIntermediateResourceRelease()
 
 D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSrvHandleGPU(const std::string& filePath)
 {
-	assert(srvManager_->AllocateLimitCheck(static_cast<uint32_t>(textureDatas_.size())));
-
 	TextureData& textureData = textureDatas_.at(filePath);
 
 	return textureData.textureSrvHandleGPU_;
@@ -76,8 +65,6 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSrvHandleGPU(const std::string& f
 
 const DirectX::TexMetadata& TextureManager::GetMetaData(const std::string& filePath)
 {
-	assert(srvManager_->AllocateLimitCheck(static_cast<uint32_t>(textureDatas_.size())));
-
 	TextureData& textureData = textureDatas_.at(filePath);
 	return textureData.metadata_;
 }

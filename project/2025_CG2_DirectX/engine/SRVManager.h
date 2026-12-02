@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <d3d12.h>
+#include <stdexcept>
 #include <wrl.h>
 
 class DirectXBasic;
@@ -8,6 +9,11 @@ class DirectXBasic;
 class SRVManager
 {
 public:
+	class DescriptorError : public std::runtime_error
+	{
+	public:
+		using std::runtime_error::runtime_error;
+	};
 
 	/* --------- namespace省略 --------- */
 
@@ -68,13 +74,7 @@ public:
 	void SetGraphicsRootDescriptorTable(UINT RootParameterIndex, uint32_t srvIndex);
 
 	/// <summary>
-	///	SRV確保可能チェック
-	/// </summary>
-	/// <param name="index">テクスチャ枚数</param>
-	bool AllocateLimitCheck(uint32_t index);
-
-	/// <summary>
-	///	SRVインデックスを確保
+	///	ディスクリプタのインデックスを確保。ヒープに空きがなければDescriptorErrorを送出する。
 	/// </summary>
 	uint32_t Allocate();
 
@@ -98,6 +98,7 @@ public:
 	ID3D12DescriptorHeap* GetDescriptorHeap() const { return descriptorHeap_.Get(); };
 
 private:
+	void ValidateDescriptorIndex(uint32_t index) const;
 
 	/* --------- private変数 --------- */
 
