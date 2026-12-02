@@ -1,5 +1,8 @@
 #include "ParticleCS.hlsli"
 
+// Convert the original 0.5 units per frame at 60 FPS to units per second.
+static const float32_t kMaxInitialSpeedPerAxis = 30.0f;
+
 struct EmitterSphere
 {
     float32_t3 translate;
@@ -67,7 +70,8 @@ void main(uint32_t3 DTid : SV_DispatchThreadID)
                 gParticles[particleIndex].color.rgb = generator.Generate3d();
                 gParticles[particleIndex].color.a = 1.0f;
                 gParticles[particleIndex].lifeTime = 2.0f;
-                gParticles[particleIndex].velocity = (generator.Generate3d() * 2.0f - 1.0f) * 0.5f;
+                gParticles[particleIndex].velocity =
+                    (generator.Generate3d() * 2.0f - 1.0f) * kMaxInitialSpeedPerAxis;
                 gParticles[particleIndex].currentTime = 0.0f;
             }
             else
