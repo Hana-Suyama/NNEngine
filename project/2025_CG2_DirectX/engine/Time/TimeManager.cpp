@@ -28,12 +28,12 @@ void TimeManager::Update()
 {
 	QueryPerformanceCounter(&curr_);
 
-	LONGLONG diff = curr_.QuadPart - prev_.QuadPart;
-	float sec = static_cast<float>(diff) / static_cast<float>(freq_.QuadPart);
+	const LONGLONG elapsedTicks = curr_.QuadPart - prev_.QuadPart;
+	unscaledDeltaTime_ = static_cast<float>(elapsedTicks) / static_cast<float>(freq_.QuadPart);
 
 	prev_ = curr_;
 
-	deltaTime_ = paused_ ? 0.0f : sec * timeScale_;
+	deltaTime_ = paused_ ? 0.0f : unscaledDeltaTime_ * timeScale_;
 
 	deltaTime_ = std::clamp(deltaTime_, 0.0f, 0.1f);
 }
@@ -45,7 +45,7 @@ float TimeManager::GetDeltaTime() const
 
 float TimeManager::GetUnscaledDeltaTime() const
 {
-	return deltaTime_ / timeScale_;
+	return unscaledDeltaTime_;
 }
 
 void TimeManager::SetTimeScale(float scale)

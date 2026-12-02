@@ -27,6 +27,7 @@ public:
 	void Update();
 
 	float GetDeltaTime() const;
+	// 実測したフレーム経過時間（秒）。
 	float GetUnscaledDeltaTime() const;
 
 	void SetTimeScale(float scale);
@@ -40,6 +41,7 @@ private:
 	LARGE_INTEGER prev_{};
 	LARGE_INTEGER curr_{};
 
+	float unscaledDeltaTime_ = 0.0f;
 	float deltaTime_ = 0.0f;
 	float timeScale_ = 1.0f;
 	bool paused_ = false;
