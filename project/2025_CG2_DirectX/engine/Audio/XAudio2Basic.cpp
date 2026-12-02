@@ -1,16 +1,32 @@
 #include "XAudio2Basic.h"
 #include <cassert>
+#include <format>
 #include <mfapi.h>
 #include <mfidl.h>
 #include <mfreadwrite.h>
+#include <utility>
 #include "StringUtility.h"
 
 #pragma comment(lib, "mfplat.lib")
 #pragma comment(lib, "Mfreadwrite.lib")
 #pragma comment(lib, "mfuuid.lib")
 
+XAudio2Basic::~XAudio2Basic()
+{
+	Finalize();
+}
+
+void XAudio2Basic::SourceVoiceDeleter::operator()(IXAudio2SourceVoice* voice) const noexcept
+{
+	voice->DestroyVoice();
+}
+
 void XAudio2Basic::Initialize()
 {
+	if (xAudio2_) {
+		return;
+	}
+
 	//XAudioエンジンのインスタンスを生成
 	HRESULT hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
 	assert(SUCCEEDED(hr));
@@ -21,23 +37,36 @@ void XAudio2Basic::Initialize()
 
 	// Windows Media Foundationの初期化(ローカルファイル版)
 	hr = MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
-	assert(SUCCEEDED(hr));
+	mediaFoundationStarted_ = SUCCEEDED(hr);
+	assert(mediaFoundationStarted_);
+}
 
+void XAudio2Basic::Update()
+{
+	std::erase_if(activeSourceVoices_, [](const SourceVoice& voice) {
+		XAUDIO2_VOICE_STATE state{};
+		voice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+		return state.BuffersQueued == 0;
+	});
 }
 
 void XAudio2Basic::Finalize()
 {
-	for (std::pair<std::string, SoundData> soundData : soundDatas_) {
-		SoundUnload(&soundData.second);
-	}
+	// SourceVoiceが参照しているPCMバッファは、ボイスの破棄が完了するまで保持する。
+	activeSourceVoices_.clear();
 	soundDatas_.clear();
 
-	// Windows Media Foundationの終了
-	HRESULT hr = MFShutdown();
-	assert(SUCCEEDED(hr));
-
-	//XAudio2解放
+	if (masterVoice_) {
+		masterVoice_->DestroyVoice();
+		masterVoice_ = nullptr;
+	}
 	xAudio2_.Reset();
+
+	if (mediaFoundationStarted_) {
+		const HRESULT hr = MFShutdown();
+		assert(SUCCEEDED(hr));
+		mediaFoundationStarted_ = false;
+	}
 }
 
 SoundData XAudio2Basic::SoundLoadFile(const char* filename) {
@@ -108,14 +137,18 @@ void XAudio2Basic::SoundUnload(SoundData* soundData)
 	soundData->wfex = {};
 }
 
-void XAudio2Basic::SoundPlayWave(IXAudio2* xAudio2, const SoundData& soundData)
+HRESULT XAudio2Basic::SoundPlayWave(const SoundData& soundData)
 {
-	HRESULT result;
+	if (!xAudio2_ || !masterVoice_) {
+		return E_UNEXPECTED;
+	}
 
-	//波形フォーマットを元にSourceVoiceの生成
-	IXAudio2SourceVoice* pSourceVoice = nullptr;
-	result = xAudio2->CreateSourceVoice(&pSourceVoice, &soundData.wfex);
-	assert(SUCCEEDED(result));
+	IXAudio2SourceVoice* rawVoice = nullptr;
+	const HRESULT createResult = xAudio2_->CreateSourceVoice(&rawVoice, &soundData.wfex);
+	if (FAILED(createResult)) {
+		return createResult;
+	}
+	SourceVoice voice(rawVoice);
 
 	//再生する波形データの設定
 	XAUDIO2_BUFFER buf{};
@@ -123,9 +156,16 @@ void XAudio2Basic::SoundPlayWave(IXAudio2* xAudio2, const SoundData& soundData)
 	buf.AudioBytes = static_cast<UINT32>(soundData.buffer.size());
 	buf.Flags = XAUDIO2_END_OF_STREAM;
 
-	//波形データの再生
-	result = pSourceVoice->SubmitSourceBuffer(&buf);
-	result = pSourceVoice->Start();
+	const HRESULT submitResult = voice->SubmitSourceBuffer(&buf);
+	if (FAILED(submitResult)) {
+		return submitResult;
+	}
+
+	const HRESULT startResult = voice->Start();
+	if (SUCCEEDED(startResult)) {
+		activeSourceVoices_.push_back(std::move(voice));
+	}
+	return startResult;
 }
 
 void XAudio2Basic::LoadSound(const std::string& filePath)
@@ -146,8 +186,11 @@ void XAudio2Basic::LoadSound(const std::string& filePath)
 
 void XAudio2Basic::PlayAudio(const std::string& filePath)
 {
-	SoundData& soundData = soundDatas_.at(filePath);
-
-	SoundPlayWave(xAudio2_.Get(), soundData);
+	const HRESULT result = SoundPlayWave(soundDatas_.at(filePath));
+	if (FAILED(result)) {
+		const auto message = std::format("XAudio2 playback failed for {} (0x{:08X}).\n",
+			filePath, static_cast<uint32_t>(result));
+		OutputDebugStringA(message.c_str());
+	}
 }
 

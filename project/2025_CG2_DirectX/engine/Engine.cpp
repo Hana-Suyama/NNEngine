@@ -112,6 +112,7 @@ void Engine::Update()
 	TimeManager::GetInstance()->Update();
 
 	Input::GetInstance()->Update(TimeManager::GetInstance()->GetDeltaTime());
+	xaudio2Basic_->Update();
 
 	sceneManager_->Update();
 
@@ -165,6 +166,10 @@ void Engine::Finalize()
 	// 入力の解放
 	Input::ReleaseInstance();
 
+	if (xaudio2Basic_) {
+		xaudio2Basic_->Finalize();
+	}
+
 	//COMの終了処理
 	CoUninitialize();
 
@@ -177,10 +182,6 @@ void Engine::Finalize()
 
 	//WindowsApiの終了処理
 	winApi_->Finalize();
-	
-	if (xaudio2Basic_) {
-		xaudio2Basic_->Finalize();
-	}
 }
 
 int Engine::Run()

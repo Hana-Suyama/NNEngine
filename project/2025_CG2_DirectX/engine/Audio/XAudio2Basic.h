@@ -2,6 +2,7 @@
 
 #include <xaudio2.h>
 #include <cstdint>
+#include <memory>
 #include <wrl.h>
 #include <unordered_map>
 #include <fstream>
@@ -38,8 +39,11 @@ struct SoundData {
 class XAudio2Basic
 {
 public:
+	~XAudio2Basic();
 
 	void Initialize();
+
+	void Update();
 
 	void Finalize();
 
@@ -47,20 +51,23 @@ public:
 
 	void SoundUnload(SoundData* soundData);
 
-	void SoundPlayWave(IXAudio2* xAudio2, const SoundData& soundData);
-
 	void LoadSound(const std::string& filePath);
 
 	void PlayAudio(const std::string& filePath);
 
-	//音声関連
-	Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
-
 private:
-	
-	IXAudio2MasteringVoice* masterVoice_;
+	struct SourceVoiceDeleter {
+		void operator()(IXAudio2SourceVoice* voice) const noexcept;
+	};
+	using SourceVoice = std::unique_ptr<IXAudio2SourceVoice, SourceVoiceDeleter>;
 
+	HRESULT SoundPlayWave(const SoundData& soundData);
+
+	Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
+	IXAudio2MasteringVoice* masterVoice_ = nullptr;
+	bool mediaFoundationStarted_ = false;
 	std::unordered_map<std::string, SoundData> soundDatas_;
+	std::vector<SourceVoice> activeSourceVoices_;
 
 	//サウンドデータの読み込み上限数
 	const uint32_t kSoundMax_ = 128;
