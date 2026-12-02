@@ -1,6 +1,7 @@
 #include "Game.h"
 
 #include "STG/STGScene.h"
+#include "SampleScene/SampleScene.h"
 
 #include "SceneManager.h"
 #include "ImGuiManager.h"
@@ -12,7 +13,7 @@ void Game::Initialize()
 
 	Engine::Initialize();
 
-	sceneManager_->RequestSceneChange(std::make_unique<STGScene>());
+	sceneManager_->RequestSceneChange(std::make_unique<SampleScene>());
 
 }
 
