@@ -14,6 +14,7 @@
 #include <cassert>
 #include <fstream>
 #include <sstream>
+#include <utility>
 
 void ModelManager::Initialize(DirectXBasic* directXBasic, TextureManager* textureManager, SRVManager* srvManager)
 {
@@ -30,7 +31,7 @@ void ModelManager::LoadModel(const std::string& directoryPath, const std::string
 	auto it = std::find_if(
 		modelDatas_.begin(),
 		modelDatas_.end(),
-		[&](Model& modelData) {return modelData.filePath_ == directoryPath + "/" + filename; }
+		[&](const auto& modelData) {return modelData->filePath_ == directoryPath + "/" + filename; }
 	);
 	if (it != modelDatas_.end()) {
 		return;
@@ -119,7 +120,7 @@ void ModelManager::LoadModel(const std::string& directoryPath, const std::string
 		}
 	}
 
-	modelDatas_.push_back(newModel);
+	modelDatas_.push_back(std::make_unique<Model>(std::move(newModel)));
 }
 
 void ModelManager::LoadModelAssimp(const std::string& directoryPath, const std::string& filename)
@@ -128,7 +129,7 @@ void ModelManager::LoadModelAssimp(const std::string& directoryPath, const std::
 	auto it = std::find_if(
 		modelDatas_.begin(),
 		modelDatas_.end(),
-		[&](Model& modelData) {return modelData.filePath_ == directoryPath + "/" + filename; }
+		[&](const auto& modelData) {return modelData->filePath_ == directoryPath + "/" + filename; }
 	);
 	if (it != modelDatas_.end()) {
 		return;
@@ -215,7 +216,7 @@ void ModelManager::LoadModelAssimp(const std::string& directoryPath, const std::
 		}
 	}
 
-	modelDatas_.push_back(newModel);
+	modelDatas_.push_back(std::make_unique<Model>(std::move(newModel)));
 }
 
 void ModelManager::CreateSphere()
@@ -225,7 +226,7 @@ void ModelManager::CreateSphere()
 	auto it = std::find_if(
 		modelDatas_.begin(),
 		modelDatas_.end(),
-		[&](Model& modelData) {return modelData.filePath_ == "debug_sphere"; }
+		[](const auto& modelData) {return modelData->filePath_ == "debug_sphere"; }
 	);
 	if (it != modelDatas_.end()) {
 		return;
@@ -378,7 +379,7 @@ void ModelManager::CreateSphere()
 
 	newModel.rootNode_.localMatrix = Matrix4x4::MakeIdentity();
 
-	modelDatas_.push_back(newModel);
+	modelDatas_.push_back(std::make_unique<Model>(std::move(newModel)));
 }
 
 void ModelManager::CreateSkyBox()
@@ -387,7 +388,7 @@ void ModelManager::CreateSkyBox()
 	auto it = std::find_if(
 		modelDatas_.begin(),
 		modelDatas_.end(),
-		[&](Model& modelData) {return modelData.filePath_ == "debug_skybox"; }
+		[](const auto& modelData) {return modelData->filePath_ == "debug_skybox"; }
 	);
 	if (it != modelDatas_.end()) {
 		return;
@@ -512,7 +513,7 @@ void ModelManager::CreateSkyBox()
 
 	newModel.rootNode_.localMatrix = Matrix4x4::MakeIdentity();
 
-	modelDatas_.push_back(newModel);
+	modelDatas_.push_back(std::make_unique<Model>(std::move(newModel)));
 }
 
 uint32_t ModelManager::GetModelIndexByFilePath(const std::string& filePath)
@@ -520,7 +521,7 @@ uint32_t ModelManager::GetModelIndexByFilePath(const std::string& filePath)
 	auto it = std::find_if(
 		modelDatas_.begin(),
 		modelDatas_.end(),
-		[&](Model& modelData) {return modelData.filePath_ == filePath; }
+		[&](const auto& modelData) {return modelData->filePath_ == filePath; }
 	);
 	if (it != modelDatas_.end()) {
 		uint32_t modelIndex = static_cast<uint32_t>(std::distance(modelDatas_.begin(), it));

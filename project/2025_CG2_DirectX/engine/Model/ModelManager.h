@@ -2,6 +2,7 @@
 #include "Model.h"
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -59,7 +60,8 @@ public:
 	/// <param name="filePath">ファイルパス</param>
 	uint32_t GetModelIndexByFilePath(const std::string& filePath);
 
-	Model* GetModelPointer(uint32_t index) { return &modelDatas_.at(index); }
+	// モデルの所有権はModelManagerにあり、追加後も既存モデルのアドレスは変わらない。
+	Model* GetModelPointer(uint32_t index) { return modelDatas_.at(index).get(); }
 
 	TextureManager* GetTextureManager() const { return textureManager_; }
 
@@ -87,7 +89,7 @@ private:
 	// SRVマネージャのポインタ
 	SRVManager* srvManager_ = nullptr;
 
-	std::vector<Model> modelDatas_;
+	std::vector<std::unique_ptr<Model>> modelDatas_;
 
 	//モデルデータの読み込み上限数
 	const uint32_t kModelMax_ = 128;
