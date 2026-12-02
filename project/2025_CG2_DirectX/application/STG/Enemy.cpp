@@ -27,14 +27,14 @@ void Enemy::Initialize(Object3DBasic* object3dBasic, ModelManager* modelManager,
 	collider_.SetLayer(CollisionLayer::Enemy);// 自分をEnemyとして設定
 	collider_.SetMask(CollisionLayer::PlayerBullet);// 判定対象をPlayerBulletとして設定
 	collider_.SetEnabled(true);// コライダーを有効化
-	isDead_ = false;// 死亡フラグを折る
+	hp_ = kInitialHp;
 
 	// 衝突時のコールバックを設定
 	collider_.SetOnCollision([this](Collider&) {
-		// HPを1減らす
-		hp_--;
-		// 多重でコールバックが呼ばれないようにフラグを折る
-		collider_.SetEnabled(false);
+		--hp_;
+		if (IsDead()) {
+			collider_.SetEnabled(false);
+		}
 	});
 }
 
@@ -46,9 +46,6 @@ void Enemy::Update()
 	model_->SetTranslate(transform_.translate);
 	// モデルの更新
 	model_->Update();
-
-	// HPが0以下なら死亡フラグを立てる
-	if (hp_ <= 0) { isDead_ = true; }
 }
 
 void Enemy::Draw()

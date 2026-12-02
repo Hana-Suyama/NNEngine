@@ -27,14 +27,15 @@ public:
 	/// <param name="manager"></param>
 	void RegisterCollider(ColliderManager& manager);
 
-	bool IsDead() const { return isDead_; }
+	bool IsDead() const { return hp_ <= 0; }
 
 private:
+	static constexpr int32_t kInitialHp = 3;
+
 	std::unique_ptr<Object3D> model_;
 	SphereCollider collider_;
-	bool isDead_ = false;
 	EulerTransform transform_{ { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 
 	// HP
-	int32_t hp_ = 3;
+	int32_t hp_ = kInitialHp;
 };
